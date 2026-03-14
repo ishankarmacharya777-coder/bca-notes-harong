@@ -1,0 +1,483 @@
+<?php
+require_once 'db.php';
+session_start();  
+if (isset($_SESSION['user_id'])) {
+    header('Location: index.html');
+    exit();
+}
+?>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Online Notes Sharing</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+
+  <style>
+    :root {
+      --bg-start: #000000;
+      --bg-mid:   #0f2027;
+      --bg-mid2:  #203a43;
+      --bg-end:   #2c5364;
+      --accent:   #06b6d4;
+      --accent-soft: rgba(6, 182, 212, 0.15);
+      --btn-main: #22c55e;
+      --btn-secondary: #111827;
+      --text-main: #e5e7eb;
+      --text-sub:  #9ca3af;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: "Poppins", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #202841 0, #1f1b1b 45%, #192e58 100%);
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* ---------- FLOATING NOTES BACKGROUND ---------- */
+    .floating-notes {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .note-icon {
+      position: absolute;
+      font-size: 18px;
+      color: rgba(148, 163, 184, 0.6);
+      filter: drop-shadow(0 0 6px rgba(15, 23, 42, 0.8));
+      animation-name: floatUp;
+      animation-timing-function: linear;
+      animation-iteration-count: infinite;
+    }
+
+    @keyframes floatUp {
+      0% {
+        transform: translate3d(0, 110vh, 0) scale(var(--scale, 1));
+        opacity: 0;
+      }
+      10% {
+        opacity: 1;
+      }
+      100% {
+        transform: translate3d(20px, -15vh, 0) scale(var(--scale, 1));
+        opacity: 0;
+      }
+    }
+
+    /* ---------- HEADER ---------- */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: rgba(15, 23, 42, 0.96);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.4);
+      backdrop-filter: blur(14px);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.7);
+    }
+
+    header,
+    .header-inner {
+      max-width: 1600;
+      margin: 0 auto;
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 24px;
+      gap: 18px;
+    }
+
+    header h1 {
+      font-size: 1.4rem;
+      letter-spacing: 0.05em;
+      font-weight: 600;
+      color: #e5e7eb;
+    }
+
+    #multiColor {
+      background: linear-gradient(90deg, #38bdf8, #22c55e, #f97316);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    nav {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    nav a {
+      position: relative;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--text-main);
+      text-decoration: none;
+      border: 1px solid transparent;
+      transition: background 0.15s ease, color 0.15s ease, transform 0.15s ease,
+                  box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+
+    nav a:hover {
+      background: rgba(15, 23, 42, 0.9);
+      border-color: rgba(148, 163, 184, 0.8);
+      box-shadow: 0 0 20px rgba(15, 23, 42, 0.9);
+      transform: translateY(-1px);
+    }
+
+    nav a.active {
+      background: var(--accent);
+      color: #022c22;
+      box-shadow: 0 0 18px rgba(6, 182, 212, 0.65);
+    }
+
+    /* ---------- HERO + SLIDER ---------- */
+    .hero {
+      max-width: 1100px;
+      margin: 70px auto 50px;
+      padding: 26px 24px 32px;
+      background: radial-gradient(circle at top,
+                  rgba(15, 23, 42, 0.98) 0,
+                  rgba(15, 23, 42, 0.96) 60%,
+                  rgba(15, 23, 42, 0.9) 100%);
+      border-radius: 22px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      box-shadow: 0 26px 60px rgba(0, 0, 0, 0.85);
+      position: relative;
+      overflow: hidden;
+
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+      gap: 24px;
+      align-items: center;
+      z-index: 1;
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: -40%;
+      background: radial-gradient(circle at top, var(--accent-soft), transparent 65%);
+      opacity: 0.7;
+      pointer-events: none;
+    }
+
+    .hero-main {
+      position: relative;
+      z-index: 1;
+      text-align: left;
+    }
+
+    #letterHeading {
+      font-size: 30px;
+      margin-bottom: 10px;
+      letter-spacing: 0.03em;
+      min-height: 40px;
+    }
+
+    .hero-main h3 {
+      font-size: 1rem;
+      font-weight: 500;
+      color: var(--text-sub);
+      margin-bottom: 8px;
+    }
+
+    .hero-main p {
+      font-size: 0.95rem;
+      color: var(--text-sub);
+      margin-bottom: 20px;
+    }
+
+    .hero-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .hero-slider {
+      position: relative;
+      z-index: 1;
+      min-height: 220px;
+      max-height: 260px;
+      border-radius: 18px;
+      overflow: hidden;
+      background: #020617;
+      border: 1px solid rgba(148,163,184,0.35);
+      box-shadow: 0 18px 40px rgba(0,0,0,0.75);
+    }
+
+    .hero-slider img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0;
+      transition: opacity 0.6s ease-in-out;
+    }
+
+    .hero-slider img.active {
+      opacity: 1;
+    }
+
+    /* small screens */
+    @media (max-width: 768px) {
+      .hero {
+        grid-template-columns: minmax(0, 1fr);
+        text-align: center;
+      }
+      .hero-main {
+        text-align: center;
+      }
+      .hero-buttons {
+        justify-content: center;
+      }
+    }
+
+    /* animated gradient subtitle */
+    .autoColor {
+      background: linear-gradient(90deg, #38bdf8, #22c55e, #eab308, #f97316, #38bdf8);
+      background-size: 300% 300%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: moveGradient 10s ease infinite;
+    }
+
+    @keyframes moveGradient {
+      0%   { background-position: 0% 50%; }
+      50%  { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* ---------- BUTTONS ---------- */
+    .btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 130px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      text-decoration: none;
+      color: #020617;
+      background: var(--btn-main);
+      box-shadow: 0 18px 45px rgba(22, 163, 74, 0.5);
+      transition: transform 0.18s ease, box-shadow 0.18s ease,
+                  background 0.18s ease, border-color 0.18s ease;
+      z-index: 1;
+    }
+
+    .btn.secondary {
+      background: var(--btn-secondary);
+      color: var(--text-main);
+      border-color: rgba(148, 163, 184, 0.6);
+      box-shadow: 0 18px 45px rgba(15, 23, 42, 0.8);
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 22px 55px rgba(22, 163, 74, 0.8);
+    }
+
+    .btn.secondary:hover {
+      background: #020617;
+      box-shadow: 0 22px 55px rgba(15, 23, 42, 0.95);
+    }
+
+    /* ---------- FOOTER ---------- */
+    footer {
+      margin-top: auto;
+      padding: 12px 16px;
+      text-align: center;
+      font-size: 0.85rem;
+      color: #6b7280;
+      background: radial-gradient(circle at bottom, #020617 0, #000 60%);
+      border-top: 1px solid rgba(55, 65, 81, 0.7);
+    }
+
+    /* ---------- LETTER ANIMATION ---------- */
+    .letter {
+      opacity: 0;
+      display: inline-block;
+      animation: fadeIn 0.1s forwards;
+      color: var(--accent);
+      text-shadow: 0 0 12px rgba(56, 189, 248, 0.6);
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0px);
+      }
+    }
+  </style>
+
+</head>
+<body>
+  <!-- floating animated notes in background -->
+  <div class="floating-notes" id="floatingNotes"></div>
+
+  <header>
+    <div class="header-inner">
+      <h1 id="multiColor">Online BCA Notes Sharing</h1>
+      <nav>
+      
+        <a href="index.html" class="active">Home</a>
+        <a href="login.html">Login</a>
+        <a href="register.html">Register</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero">
+    <!-- LEFT SIDE: TEXT -->
+    <div class="hero-main">
+      <h1 id="letterHeading"></h1>
+      <h3 class="autoColor" id="autoColor">Share & access academic notes easily</h3>
+      <p>Upload PDF/DOC/PPT files, browse approved notes, and collaborate with classmates in one simple platform.</p>
+
+      <div class="hero-buttons">
+        <a class="btn" href="register.html">Get Started</a>
+        <a class="btn secondary" href="login.html">Login</a>
+      </div>
+    </div>
+
+    <!-- RIGHT SIDE: AUTO-SLIDING PHOTOS -->
+    <div class="hero-slider">
+      <!-- Replace these image paths with your own -->
+      <img src="slide1.jpg" class="slide active" alt="Students sharing notes">
+      <img src="slide2.jpg" class="slide" alt="Library study area">
+      <img src="slide3.jpg" class="slide" alt="Classroom notes on desk">
+      <img src="slide4.jpg" class="slide" alt="Group study session">
+      <img src="slide5.jpg" class="slide" alt="Students collaborating">
+      <img src="" alt="">
+    </div>
+  </section>
+
+  <footer>
+    © 2025 Online BCA Notes Sharing Project
+  </footer>
+
+  <script>
+    // Letter-by-letter heading animation (fixed spacing)
+    const text = "Welcome to BCA Notes";
+    const heading = document.getElementById("letterHeading");
+
+    function animateText() {
+      heading.innerHTML = "";
+      let index = 0;
+
+      function showLetter() {
+        if (index < text.length) {
+          const span = document.createElement("span");
+          span.classList.add("letter");
+          span.textContent = text[index];
+          heading.appendChild(span);
+          index++;
+          setTimeout(showLetter, 80);
+        } else {
+          setTimeout(animateText, 1000);
+        }
+      }
+
+      showLetter();
+    }
+    animateText();
+
+    // Simple auto slider for hero images
+    const slides = document.querySelectorAll(".hero-slider .slide");
+    let currentSlide = 0;
+
+    function showSlide(i) {
+      slides.forEach((img, idx) => {
+        img.classList.toggle("active", idx === i);
+      });
+    }
+
+    if (slides.length > 1) {
+      setInterval(() => {
+        currentSlide = (currentSlide + 1) % slides.length;
+        showSlide(currentSlide);
+      }, 4000); // change image every 4 seconds
+    }
+
+    // Floating "note" icons (📄) in background
+    // Floating "note" icons (different types) in background
+const notesContainer = document.getElementById("floatingNotes");
+
+// Different note types (you can add/remove here)
+const noteTypes = [
+  { symbol: "📄", color: "rgba(148,163,184,0.8)" }, // plain note
+  { symbol: "📝", color: "rgba(244,244,245,0.9)" }, // written note
+  { symbol: "📚", color: "rgba(56,189,248,0.9)" },  // stack of books
+  { symbol: "📘", color: "rgba(59,130,246,0.9)" },  // blue book
+  { symbol: "📗", color: "rgba(34,197,94,0.9)" },   // green book
+  { symbol: "📒", color: "rgba(249,115,22,0.9)" },  // notebook
+  { symbol: "📑", color: "rgba(251,191,36,0.9)" }   // bookmark note
+];
+
+function createNoteIcon() {
+  const span = document.createElement("span");
+  span.className = "note-icon";
+
+  // pick random note style
+  const randomNote = noteTypes[Math.floor(Math.random() * noteTypes.length)];
+  span.textContent = randomNote.symbol;
+  span.style.color = randomNote.color;
+
+  const left = Math.random() * 100;          // 0–100vw
+  const duration = 10 + Math.random() * 10;  // 10–20s
+  const delay = Math.random() * 5;           // 0–5s
+  const scale = 0.6 + Math.random() * 0.9;   // 0.6–1.5x
+
+  span.style.left = left + "vw";
+  span.style.animationDuration = duration + "s";
+  span.style.animationDelay = delay + "s";
+  span.style.setProperty("--scale", scale);
+
+  notesContainer.appendChild(span);
+
+  // Remove after animation finishes
+  setTimeout(() => {
+    span.remove();
+  }, (duration + delay) * 1000);
+}
+
+// spawn some at start
+for (let i = 0; i < 25; i++) {
+  createNoteIcon();
+}
+
+// keep creating new ones
+setInterval(createNoteIcon, 1500);
+
+  </script>
+</body>
+</html>

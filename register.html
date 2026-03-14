@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register – Online BCA Notes Sharing</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        :root {
+            --bg-start: #000000;
+            --bg-mid:   #0f2027;
+            --bg-mid2:  #203a43;
+            --bg-end:   #2c5364;
+            --accent:   #06b6d4;
+            --accent-soft: rgba(6, 182, 212, 0.18);
+            --btn-main: #22c55e;
+            --btn-main-shadow: rgba(34, 197, 94, 0.65);
+            --text-main: #e5e7eb;
+            --text-sub:  #9ca3af;
+            --border-soft: rgba(148, 163, 184, 0.55);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            font-family: "Poppins", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: radial-gradient(circle at top, #23252c 0, #352244 45%, #211735 100%);
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ---------- HEADER ---------- */
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            background: rgba(15, 23, 42, 0.96);
+            border-bottom: 1px solid rgba(148, 163, 184, 0.4);
+            backdrop-filter: blur(14px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.7);
+        }
+
+        header h1 {
+            font-size: 1.4rem;
+            letter-spacing: 0.04em;
+            font-weight: 600;
+            color: #e5e7eb;
+        }
+
+        header nav {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        header > h1,
+        header > nav {
+            display: inline-block;
+        }
+
+        /* align header with flex */
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 24px;
+        }
+
+        nav a {
+            position: relative;
+            padding: 8px 14px;
+            border-radius: 999px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--text-main);
+            text-decoration: none;
+            border: 1px solid transparent;
+            transition: background 0.15s ease, color 0.15s ease, transform 0.15s ease,
+                        box-shadow 0.15s ease, border-color 0.15s ease;
+        }
+
+        nav a:hover {
+            background: rgba(15, 23, 42, 0.9);
+            border-color: rgba(148, 163, 184, 0.8);
+            box-shadow: 0 0 18px rgba(15, 23, 42, 0.9);
+            transform: translateY(-1px);
+        }
+
+        nav a.active {
+            background: var(--accent);
+            color: #022c22;
+            box-shadow: 0 0 18px rgba(6, 182, 212, 0.7);
+        }
+
+        /* ---------- FORM CONTAINER ---------- */
+        .form-container {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 32px 16px 40px;
+        }
+
+        form {
+            width: 100%;
+            max-width: 420px;
+            background: radial-gradient(circle at top, rgba(15, 23, 42, 0.96) 0, rgba(15, 23, 42, 0.9) 60%, rgba(15, 23, 42, 0.95) 100%);
+            padding: 24px 22px 26px;
+            border-radius: 18px;
+            border: 1px solid var(--border-soft);
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);
+            position: relative;
+            overflow: hidden;
+        }
+
+        form::before {
+            content: "";
+            position: absolute;
+            inset: -35%;
+            background: radial-gradient(circle at top, var(--accent-soft), transparent 70%);
+            opacity: 0.6;
+            pointer-events: none;
+        }
+
+        form h2 {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            margin-bottom: 18px;
+            font-size: 1.4rem;
+            letter-spacing: .05em;
+        }
+
+        label {
+            position: relative;
+            z-index: 1;
+            display: block;
+            font-size: 0.9rem;
+            font-weight: 500;
+            margin-bottom: 4px;
+            color: var(--text-main);
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="password"] {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            padding: 9px 11px;
+            border-radius: 10px;
+            border: 1px solid rgba(148, 163, 184, 0.7);
+            background: rgba(15, 23, 42, 0.9);
+            color: var(--text-main);
+            font-size: 0.9rem;
+            outline: none;
+            margin-bottom: 14px;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+        }
+
+        input::placeholder {
+            color: var(--text-sub);
+            font-size: 0.85rem;
+        }
+
+        input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.5);
+            background: #020617;
+        }
+
+        .btn {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            padding: 10px 16px;
+            border-radius: 999px;
+            border: none;
+            font-size: 0.96rem;
+            font-weight: 600;
+            cursor: pointer;
+            background: var(--btn-main);
+            color: #020617;
+            box-shadow: 0 22px 55px var(--btn-main-shadow);
+            transition: background 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+            margin-top: 6px;
+        }
+
+        .btn:hover {
+            background: #16a34a;
+            transform: translateY(-1px);
+            box-shadow: 0 26px 65px rgba(22, 163, 74, 0.9);
+        }
+
+        footer {
+            padding: 10px 16px 14px;
+            text-align: center;
+            font-size: 0.8rem;
+            color: #6b7280;
+            border-top: 1px solid rgba(55, 65, 81, 0.7);
+            background: radial-gradient(circle at bottom, #020617 0, #000 60%);
+            margin-top: auto;
+        }
+
+        @media (max-width: 480px) {
+            header {
+                padding-inline: 16px;
+            }
+            form {
+                padding-inline: 18px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Online BCA Notes Sharing</h1>
+        <nav>
+            <a href="index.html">Home</a>
+            <a href="login.html">Login</a>
+            <a href="register.html" class="active">Register</a>
+        </nav>
+    </header>
+
+    <div class="form-container">
+        <form action="register.php" method="POST" onsubmit="return validatePass()">
+            <h2>Create an Account</h2>
+
+          <label>Name</label>
+<input type="text" name="name" pattern="[A-Za-z ]+" title="Only letters allowed"
+placeholder="Enter your name"
+required>
+
+            <label for="email">Email</label>
+            <input id="email" name="email" type="email" placeholder="you@example.com" required>
+
+            <label for="password">Password</label>
+            <input id="password" name="password" type="password" minlength="6" placeholder="Minimum 6 characters" required>
+
+            <!-- Hidden role value -->
+            <input type="hidden" name="role" value="student">
+
+            <button class="btn" type="submit">Register</button>
+        </form>
+    </div>
+
+    <footer>
+        © 2025 Online BCA Notes Sharing Project
+    </footer>
+</body>
+</html>
